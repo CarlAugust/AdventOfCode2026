@@ -9,11 +9,62 @@ import java.util.*;
 public class Main {
     static void main() throws IOException {
 
-        var input = Files.readString(new File("src/main/resources/day1.txt").toPath());
-        IO.println(dayOnePart1(input));
-        IO.println(dayOnePart2(input));
+        var input = Files.readString(new File("src/main/resources/day2.txt").toPath());
+        IO.println(dayTwoPart1(input));
+        IO.println(dayTwoPart2(input));
 
         return;
+    }
+
+
+    static long dayTwoPart1(String input) {
+
+        int totalDistance = 0;
+        for (var command : input.toCharArray()) {
+            int next;
+            switch(command) {
+                case 'r' -> next = 0;
+                case 'o' -> next = 1;
+                case 'y' -> next = 2;
+                case 'g' -> next = 3;
+                case 'b' -> next = 4;
+                case 'v' -> next = 5;
+                default -> next = 0;
+            }
+
+            var current = totalDistance % 6;
+            if (current < next) {
+                totalDistance += next - current;
+            } else {
+                totalDistance += next + (6 - current);
+            }
+        }
+
+        return totalDistance;
+    }
+
+    static long dayTwoPart2(String input) {
+
+        // What im thinking is the list has to be sorted to
+        // rrrrr...vvvvvv...bbbbb...gggggg....yyyyyy.....ooooo
+        // if any is missing it should still be best to pick
+        // in this order
+
+        var countMap = new HashMap<Character, Integer>();
+        for (var command : input.toCharArray()) {
+            countMap.put(command, countMap.getOrDefault(command, 0) + 1);
+        }
+
+        var newInput = new StringBuilder();
+
+        newInput.repeat("r", countMap.getOrDefault('r', 0));
+        newInput.repeat("v", countMap.getOrDefault('v', 0));
+        newInput.repeat("b", countMap.getOrDefault('b', 0));
+        newInput.repeat("g", countMap.getOrDefault('g', 0));
+        newInput.repeat("y", countMap.getOrDefault('y', 0));
+        newInput.repeat("o", countMap.getOrDefault('o', 0));
+
+        return dayTwoPart1(newInput.toString());
     }
 
 
